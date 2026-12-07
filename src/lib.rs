@@ -7,7 +7,7 @@
 use std::collections::HashMap;
 
 /// Accessibility feature type
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub enum AccessibilityFeature {
     /// Screen reader
     ScreenReader,
@@ -32,7 +32,7 @@ pub enum AccessibilityFeature {
 }
 
 /// Accessibility setting
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct AccessibilitySetting {
     /// Setting key
     pub key: String,
@@ -47,7 +47,7 @@ pub struct AccessibilitySetting {
 }
 
 /// Accessibility profile
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct AccessibilityProfile {
     /// Profile ID
     pub id: String,
@@ -220,7 +220,7 @@ impl AccessibilityProfile {
 }
 
 /// Accessibility daemon
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct AccessibilityDaemon {
     /// Profiles
     profiles: HashMap<String, AccessibilityProfile>,
@@ -457,6 +457,7 @@ impl AccessibilityDaemon {
         AccessibilityExport {
             profiles: self.profiles.values().cloned().collect(),
             settings: self.settings.values().cloned().collect(),
+            current_profile: self.current_profile.clone(),
         }
     }
 
@@ -470,17 +471,35 @@ impl AccessibilityDaemon {
         }
         self.total_profiles = self.profiles.len() as u32;
         self.update_active_profiles();
-        // Set current profile to first profile if available
+        self.current_profile = export.current_profile;
+        // Fall back to first profile when none was recorded.
         if self.current_profile.is_none() {
             if let Some(first_profile) = self.profiles.keys().next() {
                 self.current_profile = Some(first_profile.clone());
             }
         }
     }
+
+    /// Persist daemon state as JSON.
+    pub fn save_to(&self, path: &std::path::Path) -> anyhow::Result<()> {
+        let json = serde_json::to_string_pretty(&self.export_data())?;
+        std::fs::write(path, json)?;
+        Ok(())
+    }
+
+    /// Load daemon state from JSON written by `save_to`.
+    pub fn load_from(&mut self, path: &std::path::Path) -> anyhow::Result<bool> {
+        if !path.exists() {
+            return Ok(false);
+        }
+        let export: AccessibilityExport = serde_json::from_str(&std::fs::read_to_string(path)?)?;
+        self.import_data(export);
+        Ok(true)
+    }
 }
 
 /// Accessibility statistics
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct AccessibilityStatistics {
     /// Total profiles
     pub total_profiles: u32,
@@ -499,12 +518,15 @@ pub struct AccessibilityStatistics {
 }
 
 /// Accessibility export data
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct AccessibilityExport {
     /// Profiles
     pub profiles: Vec<AccessibilityProfile>,
     /// Settings
     pub settings: Vec<AccessibilitySetting>,
+    /// Currently active profile id
+    #[serde(default)]
+    pub current_profile: Option<String>,
 }
 
 #[cfg(test)]
