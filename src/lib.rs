@@ -220,7 +220,7 @@ impl AccessibilityProfile {
 }
 
 /// Accessibility daemon
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct AccessibilityDaemon {
     /// Profiles
     profiles: HashMap<String, AccessibilityProfile>,
@@ -232,18 +232,6 @@ pub struct AccessibilityDaemon {
     total_profiles: u32,
     /// Active profiles
     active_profiles: u32,
-}
-
-impl Default for AccessibilityDaemon {
-    fn default() -> Self {
-        Self {
-            profiles: HashMap::new(),
-            current_profile: None,
-            settings: HashMap::new(),
-            total_profiles: 0,
-            active_profiles: 0,
-        }
-    }
 }
 
 impl AccessibilityDaemon {
@@ -655,7 +643,7 @@ mod tests {
 
     #[test]
     fn test_accessibility_features() {
-        let features = vec![
+        let features = [
             AccessibilityFeature::ScreenReader,
             AccessibilityFeature::Magnification,
             AccessibilityFeature::HighContrast,
