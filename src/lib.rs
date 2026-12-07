@@ -106,7 +106,7 @@ impl AccessibilityProfile {
             ..Default::default()
         }
     }
-    
+
     /// Enable feature
     pub fn enable_feature(&mut self, feature: AccessibilityFeature) {
         match feature {
@@ -122,7 +122,7 @@ impl AccessibilityProfile {
             AccessibilityFeature::AudioDescription => self.audio_description = true,
         }
     }
-    
+
     /// Disable feature
     pub fn disable_feature(&mut self, feature: AccessibilityFeature) {
         match feature {
@@ -138,7 +138,7 @@ impl AccessibilityProfile {
             AccessibilityFeature::AudioDescription => self.audio_description = false,
         }
     }
-    
+
     /// Check if feature is enabled
     pub fn is_feature_enabled(&self, feature: &AccessibilityFeature) -> bool {
         match feature {
@@ -154,31 +154,31 @@ impl AccessibilityProfile {
             AccessibilityFeature::AudioDescription => self.audio_description,
         }
     }
-    
+
     /// Set zoom level
     pub fn set_zoom_level(&mut self, level: f32) {
         self.zoom_level = level.clamp(0.5, 10.0);
     }
-    
+
     /// Get zoom level
     pub fn get_zoom_level(&self) -> f32 {
         self.zoom_level
     }
-    
+
     /// Set setting
     pub fn set_setting(&mut self, key: String, value: String) {
         self.settings.insert(key, value);
     }
-    
+
     /// Get setting
     pub fn get_setting(&self, key: &str) -> Option<&String> {
         self.settings.get(key)
     }
-    
+
     /// Get all enabled features
     pub fn get_enabled_features(&self) -> Vec<AccessibilityFeature> {
         let mut features = vec![];
-        
+
         if self.screen_reader_active {
             features.push(AccessibilityFeature::ScreenReader);
         }
@@ -209,10 +209,10 @@ impl AccessibilityProfile {
         if self.audio_description {
             features.push(AccessibilityFeature::AudioDescription);
         }
-        
+
         features
     }
-    
+
     /// Check if any assistive technology is active
     pub fn is_assistive_active(&self) -> bool {
         !self.get_enabled_features().is_empty()
@@ -251,7 +251,7 @@ impl AccessibilityDaemon {
     pub fn new() -> Self {
         Self::default()
     }
-    
+
     /// Initialize with default settings
     pub fn initialize(&mut self) {
         // Add default accessibility settings
@@ -262,7 +262,7 @@ impl AccessibilityDaemon {
             feature: AccessibilityFeature::ScreenReader,
             enabled: false,
         });
-        
+
         self.add_setting(AccessibilitySetting {
             key: "magnification.zoom_level".into(),
             value: "1.0".into(),
@@ -270,7 +270,7 @@ impl AccessibilityDaemon {
             feature: AccessibilityFeature::Magnification,
             enabled: false,
         });
-        
+
         self.add_setting(AccessibilitySetting {
             key: "high_contrast.enabled".into(),
             value: "false".into(),
@@ -278,7 +278,7 @@ impl AccessibilityDaemon {
             feature: AccessibilityFeature::HighContrast,
             enabled: false,
         });
-        
+
         self.add_setting(AccessibilitySetting {
             key: "keyboard_navigation.enabled".into(),
             value: "false".into(),
@@ -286,7 +286,7 @@ impl AccessibilityDaemon {
             feature: AccessibilityFeature::KeyboardNavigation,
             enabled: false,
         });
-        
+
         self.add_setting(AccessibilitySetting {
             key: "voice_control.enabled".into(),
             value: "false".into(),
@@ -294,37 +294,41 @@ impl AccessibilityDaemon {
             feature: AccessibilityFeature::VoiceControl,
             enabled: false,
         });
-        
+
         // Add default profile
         let default_profile = AccessibilityProfile::default();
         self.add_profile(default_profile);
         self.set_current_profile("default");
     }
-    
+
     /// Add accessibility setting
     pub fn add_setting(&mut self, setting: AccessibilitySetting) -> String {
         let key = setting.key.clone();
         self.settings.insert(key.clone(), setting);
         key
     }
-    
+
     /// Get accessibility setting
     pub fn get_setting(&self, key: &str) -> Option<&AccessibilitySetting> {
         self.settings.get(key)
     }
-    
+
     /// Get all settings
     pub fn get_all_settings(&self) -> Vec<&AccessibilitySetting> {
         self.settings.values().collect()
     }
-    
+
     /// Get settings by feature
-    pub fn get_settings_by_feature(&self, feature: &AccessibilityFeature) -> Vec<&AccessibilitySetting> {
-        self.settings.values()
+    pub fn get_settings_by_feature(
+        &self,
+        feature: &AccessibilityFeature,
+    ) -> Vec<&AccessibilitySetting> {
+        self.settings
+            .values()
             .filter(|s| s.feature == *feature)
             .collect()
     }
-    
+
     /// Add profile
     pub fn add_profile(&mut self, profile: AccessibilityProfile) -> String {
         let id = profile.id.clone();
@@ -332,7 +336,7 @@ impl AccessibilityDaemon {
         self.total_profiles += 1;
         id
     }
-    
+
     /// Remove profile
     pub fn remove_profile(&mut self, profile_id: &str) -> bool {
         if self.profiles.remove(profile_id).is_some() {
@@ -345,22 +349,22 @@ impl AccessibilityDaemon {
             false
         }
     }
-    
+
     /// Get profile
     pub fn get_profile(&self, profile_id: &str) -> Option<&AccessibilityProfile> {
         self.profiles.get(profile_id)
     }
-    
+
     /// Get profile mutably
     pub fn get_profile_mut(&mut self, profile_id: &str) -> Option<&mut AccessibilityProfile> {
         self.profiles.get_mut(profile_id)
     }
-    
+
     /// Get all profiles
     pub fn get_all_profiles(&self) -> Vec<&AccessibilityProfile> {
         self.profiles.values().collect()
     }
-    
+
     /// Set current profile
     pub fn set_current_profile(&mut self, profile_id: &str) -> bool {
         if self.profiles.contains_key(profile_id) {
@@ -371,12 +375,14 @@ impl AccessibilityDaemon {
             false
         }
     }
-    
+
     /// Get current profile
     pub fn get_current_profile(&self) -> Option<&AccessibilityProfile> {
-        self.current_profile.as_ref().and_then(|id| self.profiles.get(id))
+        self.current_profile
+            .as_ref()
+            .and_then(|id| self.profiles.get(id))
     }
-    
+
     /// Enable feature on current profile
     pub fn enable_feature(&mut self, feature: AccessibilityFeature) -> bool {
         if let Some(profile_id) = &self.current_profile {
@@ -388,7 +394,7 @@ impl AccessibilityDaemon {
         }
         false
     }
-    
+
     /// Disable feature on current profile
     pub fn disable_feature(&mut self, feature: AccessibilityFeature) -> bool {
         if let Some(profile_id) = &self.current_profile {
@@ -400,14 +406,14 @@ impl AccessibilityDaemon {
         }
         false
     }
-    
+
     /// Check if feature is enabled on current profile
     pub fn is_feature_enabled(&self, feature: &AccessibilityFeature) -> bool {
         self.get_current_profile()
             .map(|p| p.is_feature_enabled(feature))
             .unwrap_or(false)
     }
-    
+
     /// Set zoom level on current profile
     pub fn set_zoom_level(&mut self, level: f32) -> bool {
         if let Some(profile_id) = &self.current_profile {
@@ -419,42 +425,45 @@ impl AccessibilityDaemon {
         }
         false
     }
-    
+
     /// Get zoom level from current profile
     pub fn get_zoom_level(&self) -> f32 {
         self.get_current_profile()
             .map(|p| p.get_zoom_level())
             .unwrap_or(1.0)
     }
-    
+
     /// Update active profiles count
     fn update_active_profiles(&mut self) {
-        self.active_profiles = self.profiles.values()
+        self.active_profiles = self
+            .profiles
+            .values()
             .filter(|p| p.is_assistive_active())
             .count() as u32;
     }
-    
+
     /// Get accessibility statistics
     pub fn get_statistics(&self) -> AccessibilityStatistics {
         AccessibilityStatistics {
             total_profiles: self.total_profiles,
             active_profiles: self.active_profiles,
             total_settings: self.settings.len() as u32,
-            enabled_features: self.settings.values()
-                .filter(|s| s.enabled)
-                .count() as u32,
-            screen_reader_profiles: self.profiles.values()
+            enabled_features: self.settings.values().filter(|s| s.enabled).count() as u32,
+            screen_reader_profiles: self
+                .profiles
+                .values()
                 .filter(|p| p.screen_reader_active)
                 .count() as u32,
-            magnification_profiles: self.profiles.values()
+            magnification_profiles: self
+                .profiles
+                .values()
                 .filter(|p| p.zoom_level > 1.0)
                 .count() as u32,
-            high_contrast_profiles: self.profiles.values()
-                .filter(|p| p.high_contrast)
-                .count() as u32,
+            high_contrast_profiles: self.profiles.values().filter(|p| p.high_contrast).count()
+                as u32,
         }
     }
-    
+
     /// Export accessibility data
     pub fn export_data(&self) -> AccessibilityExport {
         AccessibilityExport {
@@ -462,7 +471,7 @@ impl AccessibilityDaemon {
             settings: self.settings.values().cloned().collect(),
         }
     }
-    
+
     /// Import accessibility data
     pub fn import_data(&mut self, export: AccessibilityExport) {
         for profile in export.profiles {
@@ -513,7 +522,7 @@ pub struct AccessibilityExport {
 #[cfg(test)]
 mod tests {
     use super::*;
-    
+
     #[test]
     fn test_accessibility_profile_creation() {
         let profile = AccessibilityProfile::new("test".into(), "Test Profile".into());
@@ -521,7 +530,7 @@ mod tests {
         assert_eq!(profile.name, "Test Profile");
         assert!(!profile.is_assistive_active());
     }
-    
+
     #[test]
     fn test_enable_feature() {
         let mut profile = AccessibilityProfile::default();
@@ -530,120 +539,120 @@ mod tests {
         assert!(profile.is_feature_enabled(&AccessibilityFeature::ScreenReader));
         assert!(profile.is_assistive_active());
     }
-    
+
     #[test]
     fn test_disable_feature() {
         let mut profile = AccessibilityProfile::default();
         profile.enable_feature(AccessibilityFeature::HighContrast);
         assert!(profile.high_contrast);
-        
+
         profile.disable_feature(AccessibilityFeature::HighContrast);
         assert!(!profile.high_contrast);
         assert!(!profile.is_feature_enabled(&AccessibilityFeature::HighContrast));
     }
-    
+
     #[test]
     fn test_zoom_level() {
         let mut profile = AccessibilityProfile::default();
         assert_eq!(profile.get_zoom_level(), 1.0);
-        
+
         profile.set_zoom_level(2.0);
         assert_eq!(profile.get_zoom_level(), 2.0);
         assert!(profile.is_feature_enabled(&AccessibilityFeature::Magnification));
-        
+
         profile.set_zoom_level(15.0);
         assert_eq!(profile.get_zoom_level(), 10.0); // Clamped to max
     }
-    
+
     #[test]
     fn test_get_enabled_features() {
         let mut profile = AccessibilityProfile::default();
         profile.enable_feature(AccessibilityFeature::ScreenReader);
         profile.enable_feature(AccessibilityFeature::HighContrast);
         profile.set_zoom_level(2.0);
-        
+
         let features = profile.get_enabled_features();
         assert!(features.contains(&AccessibilityFeature::ScreenReader));
         assert!(features.contains(&AccessibilityFeature::HighContrast));
         assert!(features.contains(&AccessibilityFeature::Magnification));
         assert_eq!(features.len(), 3);
     }
-    
+
     #[test]
     fn test_daemon_creation() {
         let mut daemon = AccessibilityDaemon::new();
         daemon.initialize();
-        
+
         assert!(daemon.get_setting("screen_reader.enabled").is_some());
         assert!(daemon.get_profile("default").is_some());
     }
-    
+
     #[test]
     fn test_profile_management() {
         let mut daemon = AccessibilityDaemon::new();
         daemon.initialize();
-        
+
         let profile = AccessibilityProfile::new("test".into(), "Test".into());
         daemon.add_profile(profile);
-        
+
         assert_eq!(daemon.get_all_profiles().len(), 2);
         assert!(daemon.get_profile("test").is_some());
     }
-    
+
     #[test]
     fn test_current_profile() {
         let mut daemon = AccessibilityDaemon::new();
         daemon.initialize();
-        
+
         assert_eq!(daemon.get_current_profile().unwrap().id, "default");
-        
+
         daemon.enable_feature(AccessibilityFeature::ScreenReader);
         assert!(daemon.is_feature_enabled(&AccessibilityFeature::ScreenReader));
-        
+
         daemon.disable_feature(AccessibilityFeature::ScreenReader);
         assert!(!daemon.is_feature_enabled(&AccessibilityFeature::ScreenReader));
     }
-    
+
     #[test]
     fn test_zoom_level_daemon() {
         let mut daemon = AccessibilityDaemon::new();
         daemon.initialize();
-        
+
         assert_eq!(daemon.get_zoom_level(), 1.0);
-        
+
         daemon.set_zoom_level(2.0);
         assert_eq!(daemon.get_zoom_level(), 2.0);
     }
-    
+
     #[test]
     fn test_statistics() {
         let mut daemon = AccessibilityDaemon::new();
         daemon.initialize();
-        
+
         daemon.enable_feature(AccessibilityFeature::ScreenReader);
         daemon.set_zoom_level(2.0);
-        
+
         let stats = daemon.get_statistics();
         assert_eq!(stats.total_profiles, 1);
         assert_eq!(stats.active_profiles, 1);
         assert!(stats.screen_reader_profiles > 0);
         assert!(stats.magnification_profiles > 0);
     }
-    
+
     #[test]
     fn test_export_import() {
         let mut daemon = AccessibilityDaemon::new();
         daemon.initialize();
         daemon.enable_feature(AccessibilityFeature::HighContrast);
-        
+
         let export = daemon.export_data();
-        
+
         let mut daemon2 = AccessibilityDaemon::new();
         daemon2.import_data(export);
-        
+
         assert!(daemon2.is_feature_enabled(&AccessibilityFeature::HighContrast));
     }
-    
+
     #[test]
     fn test_accessibility_features() {
         let features = vec![
