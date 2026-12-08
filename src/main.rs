@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 //! sigmaos-accessibility — assistive-technology profile daemon CLI.
 //!
 //! Usage:

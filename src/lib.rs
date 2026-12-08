@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 //! SigmaOS-accessibility — comprehensive accessibility component.
 //!
 //! Provides accessibility features for assistive technologies including
