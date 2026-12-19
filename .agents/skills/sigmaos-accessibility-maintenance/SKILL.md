@@ -1,6 +1,6 @@
 ---
 name: sigmaos-accessibility-maintenance
-description: Maintain SigmaOS-accessibility (system): SigmaOS accessibility tools and screen reader support
+description: "Maintain SigmaOS-accessibility (system): SigmaOS accessibility tools and screen reader support"
 ---
 
 # SigmaOS-accessibility Maintenance & Parity Skill
