@@ -20,7 +20,7 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 - **Unpushed commits:** 0
 - **Registry:** declared in COMPONENTS.toml
 - **Interconnect:** `tools-sigmaos.sh` present
-- **Provides:** screen-reader, magnification-daemon, assistive-input
+- **Provides:** `screen-reader`, `magnification-daemon`, `assistive-input`
 - **Depends on:** SigmaOS-system
 
 ## What's next
