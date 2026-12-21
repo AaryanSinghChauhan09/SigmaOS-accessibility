@@ -4,7 +4,7 @@ SigmaOS accessibility tools and screen reader support
 
 ## Component contract
 
-- **Provides:** screen-reader, magnification-daemon, assistive-input
+- **Provides:** `screen-reader`, `magnification-daemon`, `assistive-input`
 - **Depends on:** SigmaOS-system
 - **Maturity:** Implemented
 - **Language:** rust
