@@ -3,7 +3,7 @@ name = "sigmaos_accessibility"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "Assistive technology framework, screen reader daemon, magnification, and sticky keys"
+description = "SigmaOS accessibility tools and screen reader support"
 
 [lib]
 name = "sigmaos_accessibility"
