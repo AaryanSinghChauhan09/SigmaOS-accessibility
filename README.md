@@ -3,7 +3,7 @@
 - **Description:** SigmaOS accessibility tools and screen reader support
 - **Language:** rust · **Maturity:** Implemented
 - **Implementation:** Rust crate — 2 source file(s), ~988 non-empty LOC
-- **Tests:** none detected
+- **Tests:** inline/unit tests detected
 - **Provides:** `screen-reader`, `magnification-daemon`, `assistive-input`
 - **Depends on:** `SigmaOS-system`
 
