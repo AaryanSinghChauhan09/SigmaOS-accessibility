@@ -7,7 +7,7 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 ## Current working status
 
 - **Component:** SigmaOS-accessibility
-- **Description:** SigmaOS accessibility tools and screen reader support
+- **Description:** Accessibility tools and screen reader support
 - **Implementation:** Rust — 2 source file(s), ~988 LOC + 1 shell script(s), ~78 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** no `tests/` dir · **CI workflows:** 3

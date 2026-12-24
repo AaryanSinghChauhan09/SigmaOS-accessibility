@@ -1,6 +1,6 @@
 # SigmaOS-accessibility Component Wiki
 
-SigmaOS accessibility tools and screen reader support
+Accessibility tools and screen reader support
 
 ## Component contract
 

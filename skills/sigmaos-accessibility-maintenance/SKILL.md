@@ -13,7 +13,7 @@ Use this skill whenever modifying `SigmaOS-accessibility` code, tests, manifests
 |-------|-------|
 | **Name** | `SigmaOS-accessibility` |
 | **Kebab** | `accessibility` |
-| **Description** | SigmaOS accessibility tools and screen reader support |
+| **Description** | Accessibility tools and screen reader support |
 | **Version** | 0.1.0 |
 | **Kind** | component |
 | **Category** | Utilities |
